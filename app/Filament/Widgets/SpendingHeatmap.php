@@ -16,6 +16,9 @@ class SpendingHeatmap extends Widget
 
     protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 8];
 
+    /**
+     * @return list<array{label: string, cells: list<array{day: int, total: float, amount: ?string, level: int, isToday: bool}|null>}>
+     */
     public function getGrid(): array
     {
         $monthStart = today()->startOfMonth();
@@ -41,12 +44,15 @@ class SpendingHeatmap extends Widget
                     continue;
                 }
 
-                $total = $totals->get($monthStart->copy()->addDays($day - 1)->format('Y-m-d'), 0.0);
+                $date = $monthStart->copy()->addDays($day - 1);
+                $total = $totals->get($date->format('Y-m-d'), 0.0);
 
                 $cells[] = [
                     'day' => $day,
                     'total' => $total,
+                    'amount' => $total > 0.0 ? number_format($total, 2, '.', '') : null,
                     'level' => $this->levelFor($total, $max),
+                    'isToday' => $date->isToday(),
                 ];
             }
 
