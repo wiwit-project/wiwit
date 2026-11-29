@@ -138,6 +138,7 @@ class TransactionResource extends Resource
     {
         return $table
             ->recordTitleAttribute('title')
+            ->paginated([5, 10, 25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('title')
