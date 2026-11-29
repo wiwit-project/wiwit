@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Transactions;
 
+use App\Enums\DateRange;
 use App\Enums\TransactionType;
 use App\Filament\Imports\TransactionImporter;
 use App\Filament\Resources\Tags\TagResource;
@@ -26,18 +27,21 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\Indicator;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Carbon;
 use UnitEnum;
 
 class TransactionResource extends Resource
@@ -189,18 +193,56 @@ class TransactionResource extends Resource
                         'income' => 'Income',
                     ]),
                 Filter::make('created_at')
-                    ->schema([
-                        DatePicker::make('transaction_from'),
-                        DatePicker::make('transaction_until')->default(now()),
+                    ->form([
+                        Select::make('range')
+                            ->label('Date range')
+                            ->options(DateRange::class)
+                            ->default(DateRange::Last30Days->value)
+                            ->live(),
+                        DatePicker::make('transaction_from')
+                            ->visible(fn (Get $get): bool => static::isCustomDateRange($get('range'))),
+                        DatePicker::make('transaction_until')
+                            ->visible(fn (Get $get): bool => static::isCustomDateRange($get('range'))),
                     ])
+                    ->indicateUsing(function (array $data): array {
+                        $range = static::resolveDateRange($data['range'] ?? null);
+
+                        if ($range && $range !== DateRange::Custom) {
+                            return [
+                                Indicator::make($range->getLabel())->removeField('range'),
+                            ];
+                        }
+
+                        $indicators = [];
+
+                        if ($data['transaction_from'] ?? null) {
+                            $indicators[] = Indicator::make('From '.Carbon::parse($data['transaction_from'])->toFormattedDateString())
+                                ->removeField('transaction_from');
+                        }
+
+                        if ($data['transaction_until'] ?? null) {
+                            $indicators[] = Indicator::make('Until '.Carbon::parse($data['transaction_until'])->toFormattedDateString())
+                                ->removeField('transaction_until');
+                        }
+
+                        return $indicators;
+                    })
                     ->query(function (Builder $query, array $data): Builder {
+                        $range = static::resolveDateRange($data['range'] ?? null);
+
+                        [$from, $until] = match (true) {
+                            $range === null => [null, null],
+                            $range === DateRange::Custom => [$data['transaction_from'] ?? null, $data['transaction_until'] ?? null],
+                            default => $range->dates(),
+                        };
+
                         return $query
                             ->when(
-                                $data['transaction_from'],
+                                $from,
                                 fn (Builder $query, $date): Builder => $query->whereDate('transaction_date', '>=', $date),
                             )
                             ->when(
-                                $data['transaction_until'],
+                                $until,
                                 fn (Builder $query, $date): Builder => $query->whereDate('transaction_date', '<=', $date),
                             );
                     }),
@@ -250,6 +292,19 @@ class TransactionResource extends Resource
                 ImportAction::make()
                     ->importer(TransactionImporter::class),
             ]);
+    }
+
+    /**
+     * Resolve the date range from the form state.
+     */
+    protected static function resolveDateRange(DateRange|string|null $range): ?DateRange
+    {
+        return $range instanceof DateRange ? $range : DateRange::tryFrom((string) $range);
+    }
+
+    protected static function isCustomDateRange(DateRange|string|null $range): bool
+    {
+        return static::resolveDateRange($range) === DateRange::Custom;
     }
 
     public static function getPages(): array
