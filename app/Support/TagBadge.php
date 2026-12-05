@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Filament\Support\Colors\Color;
+
 /**
  * The tagging badge used in Transactions
  */
@@ -12,7 +14,7 @@ class TagBadge
      */
     public static function attributes(?string $color): array
     {
-        $backgroundColor = preg_match('/^#[a-fA-F0-9]{6}$/', $color ?? '') === 1 ? $color : '#e5e7eb';
+        $backgroundColor = static::isValidHexColor($color) ? $color : '#e5e7eb';
         $linearChannels = array_map(function (int $channel): float {
             $normalizedChannel = $channel / 255;
 
@@ -28,5 +30,19 @@ class TagBadge
             'class' => 'tag-name-badge',
             'style' => "--tag-background-color: {$backgroundColor}; --tag-text-color: {$textColor};",
         ];
+    }
+
+    public static function filamentColor(?string $color): string|array
+    {
+        if (! static::isValidHexColor($color)) {
+            return 'gray';
+        }
+
+        return Color::hex($color);
+    }
+
+    protected static function isValidHexColor(?string $color): bool
+    {
+        return preg_match('/^#[a-fA-F0-9]{6}$/', $color ?? '') === 1;
     }
 }

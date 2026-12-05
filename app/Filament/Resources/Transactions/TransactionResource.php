@@ -11,6 +11,7 @@ use App\Filament\Resources\Transactions\Pages\ManageTransactions;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Support\TagBadge;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -188,6 +189,18 @@ class TransactionResource extends Resource
                     ->relationship('category', 'name')
                     ->preload()
                     ->searchable(),
+                SelectFilter::make('tags')
+                    ->relationship(
+                        'tags',
+                        'name',
+                        fn (Builder $query): Builder => $query
+                            ->where('user_id', auth()->id())
+                            ->orderBy('name'),
+                    )
+                    ->multiple()
+                    ->preload()
+                    ->searchable()
+                    ->indicateUsing(fn (array $data): array => static::tagFilterIndicators($data['values'] ?? [])),
                 SelectFilter::make('type')
                     ->options([
                         'expense' => 'Expenses',
@@ -301,6 +314,29 @@ class TransactionResource extends Resource
     protected static function resolveDateRange(DateRange|string|null $range): ?DateRange
     {
         return $range instanceof DateRange ? $range : DateRange::tryFrom((string) $range);
+    }
+
+    /**
+     * Build tag badge for filter indicators.
+     *
+     * @param  array<int|string>  $tagIds
+     * @return array<Indicator>
+     */
+    protected static function tagFilterIndicators(array $tagIds): array
+    {
+        if (blank($tagIds)) {
+            return [];
+        }
+
+        return Tag::query()
+            ->where('user_id', auth()->id())
+            ->whereKey($tagIds)
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Tag $tag): Indicator => Indicator::make($tag->name)
+                ->color(TagBadge::filamentColor($tag->color))
+                ->removeLivewireClickHandler("removeTagFilter({$tag->getKey()})"))
+            ->all();
     }
 
     protected static function isCustomDateRange(DateRange|string|null $range): bool

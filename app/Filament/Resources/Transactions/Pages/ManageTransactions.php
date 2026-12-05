@@ -22,4 +22,17 @@ class ManageTransactions extends ManageRecords
                 }),
         ];
     }
+
+    public function removeTagFilter(int $tagId): void
+    {
+        $selectedTagIds = $this->tableFilters['tags']['values'] ?? [];
+
+        $this->tableFilters['tags']['values'] = array_values(array_filter(
+            $selectedTagIds,
+            fn (int|string $selectedTagId): bool => (int) $selectedTagId !== $tagId,
+        ));
+
+        // Sync the deferred filter form and reset pagination
+        $this->updatedTableFilters();
+    }
 }
