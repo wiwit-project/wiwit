@@ -39,6 +39,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Carbon;
@@ -151,7 +152,7 @@ class TransactionResource extends Resource
                     ->searchable()
                     ->weight(fn (Transaction $record): string => $record->transaction_date->isToday() ? 'bold' : 'normal'),
                 TextColumn::make('amount')
-                    ->formatStateUsing(fn ($state, Transaction $record): string => ($record->type === TransactionType::Income ? '+' : '-').number_format((float) $state, 2, '.', ''))
+                    ->formatStateUsing(fn (Transaction $record): string => static::formatSignedAmount($record))
                     ->color(fn (Transaction $record): string => $record->type === TransactionType::Income ? 'success' : 'danger')
                     ->sortable()
                     ->weight(fn (Transaction $record): string => $record->transaction_date->isToday() ? 'bold' : 'normal'),
@@ -324,6 +325,49 @@ class TransactionResource extends Resource
                     ->where('user_id', auth()->id())
                     ->orderBy('name'),
             ]);
+    }
+
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        // sort by recentness
+        return parent::getGlobalSearchEloquentQuery()
+            ->with('category')
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Customize the search card to include extra details
+     *
+     * @param  Transaction  $record
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        $details = [
+            'Date' => $record->transaction_date->toFormattedDateString(),
+            'Amount' => static::formatSignedAmount($record),
+        ];
+
+        if ($record->category) {
+            $details['Category'] = $record->category->name;
+        }
+
+        if ($record->tags->isNotEmpty()) {
+            $details['Tags'] = $record->tags->pluck('name')->join(', ');
+        }
+
+        return $details;
+    }
+
+    /**
+     * Prefix amount with +/- signs based on transaction type.
+     */
+    protected static function formatSignedAmount(Transaction $record): string
+    {
+        $sign = $record->type === TransactionType::Income ? '+' : '-';
+
+        return $sign.number_format((float) $record->amount, 2, '.', '');
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder
