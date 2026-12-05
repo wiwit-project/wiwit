@@ -13,6 +13,8 @@ use Knuckles\Scribe\Scribe;
 
 class AppServiceProvider extends ServiceProvider
 {
+    private const string SCRIBE_EXAMPLE_TRANSACTION_DATE = '2026-07-11';
+
     /**
      * Register any application services.
      */
@@ -54,12 +56,25 @@ class AppServiceProvider extends ServiceProvider
                     'description' => 'Everyday expenses',
                     'is_active' => true,
                 ]);
-                $tag = Tag::factory()->for($user)->create([
-                    'name' => 'Langkawi 2026',
-                    'description' => 'Holiday trip with family to Langkawi',
-                    'color' => '#3b82f6',
+                $tags = collect([
+                    Tag::factory()->for($user)->create([
+                        'name' => 'Langkawi 2026',
+                        'description' => 'Holiday trip with family to Langkawi',
+                        'color' => '#3b82f6',
+                    ]),
+                    Tag::factory()->for($user)->create([
+                        'name' => 'Family',
+                        'description' => 'Spending on family members',
+                        'color' => '#22c55e',
+                    ]),
                 ]);
-                Transaction::factory()->expense()->for($user)->for($category)->hasAttached($tag)->create();
+
+                Transaction::factory()
+                    ->expense()
+                    ->for($user)
+                    ->for($category)
+                    ->hasAttached($tags)
+                    ->create(['transaction_date' => self::SCRIBE_EXAMPLE_TRANSACTION_DATE]);
             });
         }
     }
