@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tags;
 
 use App\Filament\Resources\Tags\Pages\ManageTags;
+use App\Filament\Resources\Transactions\TransactionResource;
 use App\Models\Tag;
 use App\Support\TagBadge;
 use BackedEnum;
@@ -106,6 +107,15 @@ class TagResource extends Resource
             ])
             ->defaultSort('name')
             ->recordActions([
+                Action::make('viewTransactions')
+                    ->label('View Transactions')
+                    ->icon(Heroicon::Banknotes)
+                    ->color('gray')
+                    ->url(fn (Tag $record): string => TransactionResource::getUrl('index', [
+                        'filters' => [
+                            'tags' => ['values' => [$record->getKey()]],
+                        ],
+                    ])),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

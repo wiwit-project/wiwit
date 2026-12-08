@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Categories;
 
 use App\Filament\Resources\Categories\Pages\ManageCategories;
+use App\Filament\Resources\Transactions\TransactionResource;
 use App\Models\Category;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -86,6 +88,15 @@ class CategoryResource extends Resource
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                Action::make('viewTransactions')
+                    ->label('View Transactions')
+                    ->icon(Heroicon::Banknotes)
+                    ->color('gray')
+                    ->url(fn (Category $record): string => TransactionResource::getUrl('index', [
+                        'filters' => [
+                            'category' => ['value' => $record->getKey()],
+                        ],
+                    ])),
                 EditAction::make(),
                 DeleteAction::make(),
                 ForceDeleteAction::make(),
