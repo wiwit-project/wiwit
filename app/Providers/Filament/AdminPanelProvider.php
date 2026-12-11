@@ -73,6 +73,7 @@ class AdminPanelProvider extends PanelProvider
                     // intentionally left empty to seperate item above with Sign out item below
                 ],
             ])
+            ->databaseNotifications()
             ->plugins([
                 BreezyCore::make()
                     ->myProfile(

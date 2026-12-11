@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Transactions;
 
 use App\Enums\DateRange;
 use App\Enums\TransactionType;
+use App\Filament\Exports\TransactionExporter;
 use App\Filament\Imports\TransactionImporter;
 use App\Filament\Resources\Tags\TagResource;
 use App\Filament\Resources\Transactions\Pages\EditTransaction;
@@ -20,6 +21,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportAction;
+use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ImportAction;
 use Filament\Actions\RestoreAction;
@@ -301,10 +304,15 @@ class TransactionResource extends Resource
                         ->successNotificationTitle('Tags assigned')
                         ->failureNotificationTitle('Tags could not be assigned to some selected transactions')
                         ->deselectRecordsAfterCompletion(),
+                    ExportBulkAction::make()
+                        ->exporter(TransactionExporter::class)
+                        ->label('Export selected'),
                     DeleteBulkAction::make(),
                 ]),
                 ImportAction::make()
                     ->importer(TransactionImporter::class),
+                ExportAction::make()
+                    ->exporter(TransactionExporter::class),
             ]);
     }
 
