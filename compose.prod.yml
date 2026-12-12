@@ -12,11 +12,33 @@ services:
       - AUTORUN_ENABLED=true
     env_file:
       - stack.env
+    volumes:
+      - app_storage:/var/www/html/storage/app
     depends_on:
       - db
     networks:
       - default
       - reverse_proxy
+
+  queue:
+    image: ghcr.io/wiwit-project/wiwit:main
+    restart: unless-stopped
+    command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3"]
+    stop_signal: SIGTERM
+    environment:
+      - PHP_FPM_POOL_NAME=wiwit_queue
+    env_file:
+      - stack.env
+    volumes:
+      - app_storage:/var/www/html/storage/app
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+    depends_on:
+      - app
+      - db
+    networks:
+      - default
 
   db:
     image: mysql:8
@@ -47,6 +69,7 @@ services:
 
 volumes:
   db_data:
+  app_storage:
 
 networks:
   default:

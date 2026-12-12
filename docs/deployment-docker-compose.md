@@ -113,6 +113,12 @@ You can verify proxy headers at:
 https://wiwit.example.com/_debug/proxy-headers
 ```
 
+## Queue Worker
+
+Imports, exports and their notifications run as queued jobs. `compose.prod.yml` includes a `queue` service that runs `php artisan queue:work` with the same image and `stack.env`. Without it, jobs stay in the `jobs` table and nothing happens.
+
+The `app` and `queue` services share the `app_storage` volume (`storage/app`), so files written by the worker, such as exports, can be downloaded through the app.
+
 ## Optional phpMyAdmin
 
 `compose.prod.yml` includes a commented phpMyAdmin service. Uncomment it only when needed, then protect it behind your own network or proxy rules before exposing it publicly.
