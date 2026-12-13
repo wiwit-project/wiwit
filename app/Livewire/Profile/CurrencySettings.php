@@ -58,8 +58,7 @@ class CurrencySettings extends MyProfileComponent
                 Radio::make('currency_display')
                     ->label('Show amounts as')
                     ->options(CurrencyDisplay::class)
-                    ->required()
-                    ->helperText('Display only. Can be changed at any time.'),
+                    ->required(),
             ])
             ->statePath('data');
     }
