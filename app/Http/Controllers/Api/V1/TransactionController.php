@@ -163,12 +163,13 @@ class TransactionController extends Controller
     }
 
     /**
-     * @return array{0: string, tags: \Closure}
+     * @return array{0: string, 1: string, tags: \Closure}
      */
     private function relationships(Request $request): array
     {
         return [
             'category',
+            'user',
             'tags' => fn (BelongsToMany $query): BelongsToMany => $query
                 ->where('tags.user_id', $request->user()->getKey())
                 ->orderBy('name')

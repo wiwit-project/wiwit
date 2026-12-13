@@ -35,7 +35,7 @@ class TransactionResource extends JsonResource
             'title' => $this->title,
             'type' => $this->type,
             'amount' => $this->amount,
-            'currency' => $request->user()->baseCurrency(),
+            'currency' => $this->user->baseCurrency(),
             'original_currency' => $this->original_currency,
             'original_amount' => $this->original_amount,
             'exchange_rate' => $this->exchange_rate,
