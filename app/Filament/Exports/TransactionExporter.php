@@ -22,6 +22,9 @@ class TransactionExporter extends Exporter
             ExportColumn::make('title'),
             ExportColumn::make('type'),
             ExportColumn::make('amount'),
+            ExportColumn::make('original_currency'),
+            ExportColumn::make('original_amount'),
+            ExportColumn::make('exchange_rate'),
             ExportColumn::make('category.name')
                 ->label('Category'),
             ExportColumn::make('tags.name')

@@ -19,6 +19,9 @@ class Transaction extends Model
         'title',
         'type',
         'amount',
+        'original_currency',
+        'original_amount',
+        'exchange_rate',
         'category_id',
         'notes',
         'transaction_date',
@@ -32,8 +35,15 @@ class Transaction extends Model
         return [
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
+            'original_amount' => 'decimal:4',
+            'exchange_rate' => 'decimal:12',
             'transaction_date' => 'date',
         ];
+    }
+
+    public function isForeignCurrency(): bool
+    {
+        return $this->original_currency !== null;
     }
 
     public function user()

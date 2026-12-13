@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\TransactionResource;
+use App\Models\Currency;
 use App\Models\Transaction;
+use App\Support\ForeignAmountResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +28,8 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
  */
 class TransactionController extends Controller
 {
+    public function __construct(private ForeignAmountResolver $foreignAmountResolver) {}
+
     /**
      * List all transactions
      *
@@ -74,7 +78,10 @@ class TransactionController extends Controller
      *
      * @bodyParam title string The transaction title. Can be null. Maximum 255 characters. Example: Lunch
      * @bodyParam type string required The transaction type. Enum: income, expense Example: expense
-     * @bodyParam amount number required The non-negative amount with at most two decimal places. Example: 12.30
+     * @bodyParam amount number The non-negative amount in your base currency with at most two decimal places. Required unless original_currency is a foreign currency, in which case it is calculated from the exchange rate when omitted. Example: 12.30
+     * @bodyParam original_currency string The ISO 4217 code the transaction was paid in. Example: JPY
+     * @bodyParam original_amount number The amount paid in original_currency. Required with a foreign original_currency. Example: 1500
+     * @bodyParam exchange_rate number Base currency units per 1 original_currency. Auto populated when omitted, or derived from amount when amount is given. Example: 0.025806
      * @bodyParam category_id integer The ID of an owned, active category. Can be null. Example: 1
      * @bodyParam tag_ids integer[] The IDs of owned tags. Defaults to an empty array. Example: [1, 2]
      * @bodyParam notes string Additional notes. Can be null. Example: Team lunch
@@ -84,9 +91,11 @@ class TransactionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $this->validateWrite($request);
-        $transaction = DB::transaction(function () use ($request, $validated): Transaction {
+        $money = $this->foreignAmountResolver->resolve($request->user(), $validated);
+        $transaction = DB::transaction(function () use ($request, $validated, $money): Transaction {
             $transaction = Transaction::create([
                 ...Arr::except($validated, ['tag_ids']),
+                ...$money,
                 'user_id' => $request->user()->getKey(),
             ]);
             $transaction->tags()->sync($validated['tag_ids'] ?? []);
@@ -112,7 +121,10 @@ class TransactionController extends Controller
      *
      * @bodyParam title string The transaction title. Can be null. Maximum 255 characters. Example: Lunch
      * @bodyParam type string The transaction type. Enum: income, expense Example: expense
-     * @bodyParam amount number The non-negative amount with at most two decimal places. Example: 12.30
+     * @bodyParam amount number The non-negative amount in your base currency with at most two decimal places. For a foreign currency transaction, the exchange rate is derived from it. Example: 12.30
+     * @bodyParam original_currency string The ISO 4217 code the transaction was paid in. Null or your base currency removes the foreign currency details. Example: JPY
+     * @bodyParam original_amount number The amount paid in original_currency. Example: 1500
+     * @bodyParam exchange_rate number Base currency units per 1 original_currency. Example: 0.025806
      * @bodyParam category_id integer The ID of an owned, active category. Can be null. Example: 1
      * @bodyParam tag_ids integer[] The IDs of owned tags. Replaces existing tags when provided. Use an empty array to remove all tags. Example: [1, 2]
      * @bodyParam notes string Additional notes. Can be null. Example: Team lunch
@@ -123,8 +135,9 @@ class TransactionController extends Controller
     {
         $model = $this->find($request, $transaction);
         $validated = $this->validateWrite($request, true);
-        DB::transaction(function () use ($model, $validated): void {
-            $model->update(Arr::except($validated, ['tag_ids']));
+        $money = $this->foreignAmountResolver->resolve($request->user(), $validated, $model);
+        DB::transaction(function () use ($model, $validated, $money): void {
+            $model->update([...Arr::except($validated, ['tag_ids']), ...$money]);
 
             if (array_key_exists('tag_ids', $validated)) {
                 $model->tags()->sync($validated['tag_ids']);
@@ -164,7 +177,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * @return array{title?: ?string, type?: string, amount?: numeric-string|int|float, category_id?: int|null, tag_ids?: list<int>, notes?: ?string, transaction_date?: string}
+     * @return array{title?: ?string, type?: string, amount?: numeric-string|int|float|null, original_currency?: ?string, original_amount?: numeric-string|int|float|null, exchange_rate?: numeric-string|int|float|null, category_id?: int|null, tag_ids?: list<int>, notes?: ?string, transaction_date?: string}
      */
     private function validateWrite(Request $request, bool $updating = false): array
     {
@@ -173,7 +186,10 @@ class TransactionController extends Controller
         return $request->validate([
             'title' => ['sometimes', 'nullable', 'string', 'max:255'],
             'type' => [$required, Rule::enum(TransactionType::class)],
-            'amount' => [$required, 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999999.99'],
+            'amount' => [$updating ? 'sometimes' : 'required_without:original_currency', 'nullable', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999999.99'],
+            'original_currency' => ['sometimes', 'nullable', 'string', 'size:3', Rule::exists(Currency::class, 'iso_code')],
+            'original_amount' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'decimal:0,4', 'max:999999999999999.9999'],
+            'exchange_rate' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'decimal:0,12', 'max:999999999999'],
             'category_id' => ['sometimes', 'nullable', 'integer', Rule::exists('categories', 'id')->where(fn ($query) => $query
                 ->where('user_id', $request->user()->getKey())
                 ->where('is_active', true)

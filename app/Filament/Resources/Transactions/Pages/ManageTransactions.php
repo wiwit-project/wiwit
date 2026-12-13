@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Transactions\Pages;
 
 use App\Filament\Resources\Transactions\TransactionResource;
+use App\Support\ForeignAmountResolver;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -18,7 +19,7 @@ class ManageTransactions extends ManageRecords
                     // Set the user_id when saving a new category
                     $data['user_id'] = auth()->id();
 
-                    return $data;
+                    return [...$data, ...app(ForeignAmountResolver::class)->resolve(auth()->user(), $data)];
                 }),
         ];
     }
