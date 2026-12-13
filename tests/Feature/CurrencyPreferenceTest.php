@@ -133,7 +133,7 @@ it('exposes the base currency in the profile and transaction API', function () {
         ->assertJsonPath('data.0.currency', 'THB');
 });
 
-it('picks an unambiguous symbol for each currency', function (string $currency, string $symbol) {
+it('shows the symbol for each currency', function (string $currency, string $symbol) {
     expect(CurrencyFormatter::label($currency))->toBe($symbol)
         ->and(CurrencyFormatter::label($currency, CurrencyDisplay::Code))->toBe($currency);
 })->with([
@@ -141,12 +141,12 @@ it('picks an unambiguous symbol for each currency', function (string $currency, 
     ['THB', '฿'],
     ['IDR', 'Rp'],
     ['EUR', '€'],
-    ['USD', 'USD'],
-    ['SGD', 'SGD'],
-    ['AUD', 'AUD'],
-    ['HKD', 'HKD'],
-    ['JPY', 'JPY'],
-    ['CNY', 'CNY'],
+    ['USD', '$'],
+    ['SGD', '$'],
+    ['AUD', '$'],
+    ['HKD', '$'],
+    ['JPY', '¥'],
+    ['CNY', '¥'],
 ]);
 
 it('falls back to the code when a currency has no symbol', function () {
@@ -158,7 +158,7 @@ it('falls back to the code when a currency has no symbol', function () {
 it('formats amounts with the currency, sign and display preference', function () {
     expect(CurrencyFormatter::formatSigned('12.50', 'MYR', isPositive: false))->toBe("-RM\u{00A0}12.50")
         ->and(CurrencyFormatter::formatSigned('12.50', 'MYR', isPositive: true, display: CurrencyDisplay::Code))->toBe("+MYR\u{00A0}12.50")
-        ->and(CurrencyFormatter::format(1500, 'JPY'))->toBe("JPY\u{00A0}1,500")
+        ->and(CurrencyFormatter::format(1500, 'JPY'))->toBe('¥1,500')
         ->and(CurrencyFormatter::format(1500, 'THB'))->toBe('฿1,500.00')
         ->and(CurrencyFormatter::format(1500, 'USD', CurrencyDisplay::Code))->toBe("USD\u{00A0}1,500.00");
 });

@@ -17,14 +17,7 @@ class CurrencyFormatter
             return $currency;
         }
 
-        $symbols = self::symbols();
-        $symbol = $symbols[$currency] ?? null;
-
-        if ($symbol === null || count(array_keys($symbols, $symbol, true)) > 1) {
-            return $currency;
-        }
-
-        return $symbol;
+        return self::symbols()[$currency] ?? $currency;
     }
 
     /**

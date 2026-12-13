@@ -11,7 +11,7 @@ use Illuminate\Contracts\Support\Htmlable;
 enum CurrencyDisplay: string implements HasLabel
 {
     /**
-     * Symbol such as "RM" or "$", falling back to an unambiguous form when symbols are shared.
+     * Symbol such as "RM" or "$", falling back to the code when a currency has no symbol.
      */
     case Symbol = 'symbol';
 
