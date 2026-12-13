@@ -59,6 +59,12 @@ Run the migrations:
 app php artisan migrate --force
 ```
 
+Fetch the list of supported currencies. This also runs automatically every time the container starts, and keeps the existing list if the server has no internet access:
+
+```bash
+app php artisan currencies:sync
+```
+
 Create the Filament admin user:
 
 ```bash
@@ -69,17 +75,19 @@ The app is ready at `https://wiwit.example.com`. The admin panel is at `/admin`.
 
 ## Environment Variables
 
-| Variable      | Description                                                                 |
-| ------------- | --------------------------------------------------------------------------- |
-| `APP_NAME`    | Application name shown by Laravel.                                          |
-| `APP_ENV`     | Use `production` for production deployments.                                |
-| `APP_KEY`     | Laravel encryption key. Generate it with `php artisan key:generate --show`. |
-| `APP_DEBUG`   | Keep this `false` in production.                                            |
-| `APP_URL`     | Public URL of the application.                                              |
-| `DB_HOST`     | Database service host. Use `db` for the included MySQL service.             |
-| `DB_DATABASE` | MySQL database name. Must match `MYSQL_DATABASE`.                           |
-| `DB_USERNAME` | MySQL username. Must match `MYSQL_USER`.                                    |
-| `DB_PASSWORD` | MySQL password. Must match `MYSQL_PASSWORD`.                                |
+| Variable          | Description                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`        | Application name shown by Laravel.                                                                                  |
+| `APP_ENV`         | Use `production` for production deployments.                                                                        |
+| `APP_KEY`         | Laravel encryption key. Generate it with `php artisan key:generate --show`.                                         |
+| `APP_DEBUG`       | Keep this `false` in production.                                                                                    |
+| `APP_URL`         | Public URL of the application.                                                                                      |
+| `DB_HOST`         | Database service host. Use `db` for the included MySQL service.                                                     |
+| `DB_DATABASE`     | MySQL database name. Must match `MYSQL_DATABASE`.                                                                   |
+| `DB_USERNAME`     | MySQL username. Must match `MYSQL_USER`.                                                                            |
+| `DB_PASSWORD`     | MySQL password. Must match `MYSQL_PASSWORD`.                                                                        |
+| `APP_CURRENCY`    | Optional ISO 4217 code (e.g. `MYR`). Forces this base currency for every user.                                      |
+| `FRANKFURTER_URL` | Optional. Exchange rate API, defaults to `https://api.frankfurter.dev/v2`. Set it to use a self-hosted Frankfurter. |
 
 Additional variables supported by the image are documented here: https://serversideup.net/open-source/docker-php/docs/reference/environment-variable-specification.
 

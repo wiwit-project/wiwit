@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\Profile\CurrencySettings;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Models\Transaction;
@@ -10,6 +11,7 @@ use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Knuckles\Scribe\Scribe;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         FilamentTimezone::set(config('app.timezone'));
+
+        // Breezy profile sections are resolved by their snake_case name, like Breezy's own components.
+        Livewire::component(CurrencySettings::getProfileComponentName(), CurrencySettings::class);
 
         if (class_exists(Scribe::class)) {
             // Use the isolated SQLite database only while the Scribe command process is running.

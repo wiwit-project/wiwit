@@ -121,11 +121,11 @@ class SpendingStatsOverview extends BaseWidget
 
     private function formatMoney(float $amount): string
     {
-        return ($amount >= 0 ? '+' : '-').$this->formatUnsignedMoney(abs($amount));
+        return auth()->user()->formatSignedMoney($amount, isPositive: $amount >= 0);
     }
 
     private function formatUnsignedMoney(float $amount): string
     {
-        return number_format($amount, 2, '.', '');
+        return auth()->user()->formatMoney($amount);
     }
 }

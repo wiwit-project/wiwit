@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'id' => $this->getKey(),
             'name' => $this->name,
             'email' => $this->email,
+            'currency' => $this->baseCurrency(),
             // TODO: Implement profile picture update
             'profile_photo_url' => $this->profile_photo_path,
             'email_verified_at' => $this->email_verified_at?->toISOString(),

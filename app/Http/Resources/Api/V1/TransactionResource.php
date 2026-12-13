@@ -35,6 +35,7 @@ class TransactionResource extends JsonResource
             'title' => $this->title,
             'type' => $this->type,
             'amount' => $this->amount,
+            'currency' => $request->user()->baseCurrency(),
             'category' => $category ? [
                 'id' => $category->getKey(),
                 'name' => $category->name,

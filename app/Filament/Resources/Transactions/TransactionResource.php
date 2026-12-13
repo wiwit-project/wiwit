@@ -74,6 +74,7 @@ class TransactionResource extends Resource
                     ->default(TransactionType::Expense)
                     ->required(),
                 TextInput::make('amount')
+                    ->prefix(fn (): string => auth()->user()->currencyLabel())
                     ->required()
                     ->rules(['numeric', 'min:0'])
                     // To format the number to 2 decimal places when focus changes
@@ -409,9 +410,10 @@ class TransactionResource extends Resource
      */
     protected static function formatSignedAmount(Transaction $record): string
     {
-        $sign = $record->type === TransactionType::Income ? '+' : '-';
-
-        return $sign.number_format((float) $record->amount, 2, '.', '');
+        return auth()->user()->formatSignedMoney(
+            $record->amount,
+            isPositive: $record->type === TransactionType::Income,
+        );
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

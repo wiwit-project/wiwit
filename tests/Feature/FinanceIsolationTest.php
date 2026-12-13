@@ -8,6 +8,7 @@ use App\Filament\Resources\Debts\Pages\ListDebts;
 use App\Filament\Resources\Transactions\Pages\ManageTransactions;
 use App\Filament\Resources\Transactions\TransactionResource;
 use App\Models\Category;
+use App\Models\Currency;
 use App\Models\Debt;
 use App\Models\Transaction;
 use App\Models\User;
@@ -96,6 +97,7 @@ it('imports categories per user and allows cents', function () {
 });
 
 it('shows transaction amounts with type direction', function () {
+    Currency::factory()->create(['iso_code' => 'MYR', 'symbol' => 'RM']);
     $user = User::factory()->create();
 
     Transaction::create([
@@ -116,8 +118,8 @@ it('shows transaction amounts with type direction', function () {
     $this->actingAs($user);
 
     Livewire::test(ManageTransactions::class)
-        ->assertSee('-12.30')
-        ->assertSee('+12.30');
+        ->assertSee("-RM\u{00A0}12.30")
+        ->assertSee("+RM\u{00A0}12.30");
 });
 
 it('creates, scopes, and settles debts for the current user', function () {
