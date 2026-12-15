@@ -10,8 +10,11 @@ use App\Filament\Resources\Tags\TagResource;
 use App\Filament\Resources\Transactions\Pages\EditTransaction;
 use App\Filament\Resources\Transactions\Pages\ManageTransactions;
 use App\Models\Category;
+use App\Models\Currency;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Support\CurrencyFormatter;
+use App\Support\ExchangeRates;
 use App\Support\TagBadge;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -73,17 +76,48 @@ class TransactionResource extends Resource
                     ->options(TransactionType::class)
                     ->default(TransactionType::Expense)
                     ->required(),
+                Select::make('original_currency')
+                    ->label('Currency')
+                    ->options(fn (): array => Currency::options())
+                    ->default(fn (): string => auth()->user()->baseCurrency())
+                    ->formatStateUsing(fn (?string $state): string => $state ?? auth()->user()->baseCurrency())
+                    ->searchable()
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::refreshExchangeRate($get, $set)),
+                TextInput::make('original_amount')
+                    ->label(fn (Get $get): string => "Amount in {$get('original_currency')}")
+                    ->prefix(fn (Get $get): string => static::currencyLabel($get('original_currency')))
+                    ->visible(fn (Get $get): bool => static::isForeignCurrency($get))
+                    ->required()
+                    ->rules(['numeric', 'gt:0'])
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::recalculateAmount($get, $set)),
+                TextInput::make('exchange_rate')
+                    ->visible(fn (Get $get): bool => static::isForeignCurrency($get))
+                    ->helperText(fn (Get $get): string => auth()->user()->baseCurrency()." per 1 {$get('original_currency')}.")
+                    ->rules(['nullable', 'numeric', 'gt:0'])
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::recalculateAmount($get, $set)),
                 TextInput::make('amount')
+                    ->label(fn (Get $get): string => static::isForeignCurrency($get) ? 'Amount in '.auth()->user()->baseCurrency() : 'Amount')
+                    ->prefix(fn (): string => auth()->user()->currencyLabel())
                     ->required()
                     ->rules(['numeric', 'min:0'])
                     // To format the number to 2 decimal places when focus changes
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Set $set, ?string $state) {
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state) {
                         if ($state === null || $state === '' || ! is_numeric($state)) {
                             return;
                         }
 
                         $set('amount', number_format((float) $state, 2, '.', ''));
+
+                        $originalAmount = $get('original_amount');
+
+                        if (static::isForeignCurrency($get) && is_numeric($originalAmount) && (float) $originalAmount > 0) {
+                            $set('exchange_rate', (string) round((float) $state / (float) $originalAmount, 12));
+                        }
                     }),
                 Select::make('category_id')
                     ->relationship(
@@ -117,7 +151,9 @@ class TransactionResource extends Resource
                     ])->getKey()),
                 DatePicker::make('transaction_date')
                     ->required()
-                    ->default(today()),
+                    ->default(today())
+                    ->live()
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::refreshExchangeRate($get, $set)),
                 Select::make('tags')
                     ->relationship(
                         'tags',
@@ -157,6 +193,8 @@ class TransactionResource extends Resource
                     ->weight(fn (Transaction $record): string => $record->transaction_date->isToday() ? 'bold' : 'normal'),
                 TextColumn::make('amount')
                     ->formatStateUsing(fn (Transaction $record): string => static::formatSignedAmount($record))
+                    ->description(fn (Transaction $record): ?string => static::formatOriginalAmount($record))
+                    ->tooltip(fn (Transaction $record): ?string => static::exchangeRateDescription($record))
                     ->color(fn (Transaction $record): string => $record->type === TransactionType::Income ? 'success' : 'danger')
                     ->sortable()
                     ->weight(fn (Transaction $record): string => $record->transaction_date->isToday() ? 'bold' : 'normal'),
@@ -209,6 +247,14 @@ class TransactionResource extends Resource
                         'expense' => 'Expenses',
                         'income' => 'Income',
                     ]),
+                SelectFilter::make('original_currency')
+                    ->label('Currency')
+                    ->options(fn (): array => static::usedCurrencyOptions())
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        auth()->user()->baseCurrency() => $query->whereNull('original_currency'),
+                        default => $query->where('original_currency', $data['value']),
+                    }),
                 Filter::make('created_at')
                     ->form([
                         Select::make('range')
@@ -393,6 +439,10 @@ class TransactionResource extends Resource
             'Amount' => static::formatSignedAmount($record),
         ];
 
+        if ($original = static::formatOriginalAmount($record)) {
+            $details['Paid'] = $original;
+        }
+
         if ($record->category) {
             $details['Category'] = $record->category->name;
         }
@@ -409,9 +459,105 @@ class TransactionResource extends Resource
      */
     protected static function formatSignedAmount(Transaction $record): string
     {
-        $sign = $record->type === TransactionType::Income ? '+' : '-';
+        return auth()->user()->formatSignedMoney(
+            $record->amount,
+            isPositive: $record->type === TransactionType::Income,
+        );
+    }
 
-        return $sign.number_format((float) $record->amount, 2, '.', '');
+    /**
+     * Original foreign amount, e.g. "¥1,500 JPY". The code is appended since symbols like "$" are shared.
+     */
+    protected static function formatOriginalAmount(Transaction $record): ?string
+    {
+        if (! $record->isForeignCurrency()) {
+            return null;
+        }
+
+        $display = auth()->user()->currencyDisplay();
+        $formatted = CurrencyFormatter::format($record->original_amount, $record->original_currency, $display);
+
+        return CurrencyFormatter::label($record->original_currency, $display) === $record->original_currency
+            ? $formatted
+            : "{$formatted} {$record->original_currency}";
+    }
+
+    /**
+     * E.g. "1 JPY = 0.025806 MYR".
+     */
+    protected static function exchangeRateDescription(Transaction $record): ?string
+    {
+        if (! $record->isForeignCurrency()) {
+            return null;
+        }
+
+        $rate = rtrim(rtrim((string) $record->exchange_rate, '0'), '.');
+
+        return "1 {$record->original_currency} = {$rate} ".auth()->user()->baseCurrency();
+    }
+
+    /**
+     * The base currency plus every foreign currency the user has recorded transactions in.
+     *
+     * @return array<string, string>
+     */
+    protected static function usedCurrencyOptions(): array
+    {
+        $baseCurrency = auth()->user()->baseCurrency();
+
+        return Transaction::query()
+            ->where('user_id', auth()->id())
+            ->whereNotNull('original_currency')
+            ->distinct()
+            ->orderBy('original_currency')
+            ->pluck('original_currency', 'original_currency')
+            ->prepend("{$baseCurrency} (base)", $baseCurrency)
+            ->all();
+    }
+
+    protected static function isForeignCurrency(Get $get): bool
+    {
+        $currency = $get('original_currency');
+
+        return filled($currency) && $currency !== auth()->user()->baseCurrency();
+    }
+
+    protected static function currencyLabel(?string $currency): string
+    {
+        return CurrencyFormatter::label($currency ?? auth()->user()->baseCurrency(), auth()->user()->currencyDisplay());
+    }
+
+    /**
+     * Look up the rate for the selected currency and date, then recalculate the base amount.
+     */
+    protected static function refreshExchangeRate(Get $get, Set $set): void
+    {
+        if (! static::isForeignCurrency($get)) {
+            $set('exchange_rate', null);
+
+            return;
+        }
+
+        $rate = app(ExchangeRates::class)->rate(
+            $get('original_currency'),
+            auth()->user()->baseCurrency(),
+            Carbon::parse($get('transaction_date') ?? today()),
+        );
+
+        $set('exchange_rate', $rate);
+        static::recalculateAmount($get, $set);
+    }
+
+    protected static function recalculateAmount(Get $get, Set $set): void
+    {
+        $originalAmount = $get('original_amount');
+        $rate = $get('exchange_rate');
+
+        if (! is_numeric($originalAmount) || ! is_numeric($rate)) {
+            return;
+        }
+
+        $set('amount', number_format(round((float) $originalAmount * (float) $rate, 2), 2, '.', ''));
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

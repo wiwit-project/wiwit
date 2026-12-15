@@ -25,6 +25,12 @@ Run the database migrations. By default, the database is `mysql`. You can change
 php artisan migrate
 ```
 
+Fetch the list of supported currencies (from [Frankfurter](https://frankfurter.dev)). Re-run it whenever you want to refresh the list:
+
+```bash
+php artisan currencies:sync
+```
+
 Run the development server:
 
 ```bash

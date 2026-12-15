@@ -127,7 +127,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":[{"id":1,"title":"Groceries","type":"expense","amount":"45.18","category":{"id":1,"name":"Food","is_active":true},"tags":[{"id":2,"name":"Family","description":"Spending on family members","color":"#22c55e"},{"id":1,"name":"Langkawi 2026","description":"Holiday trip with family to Langkawi","color":"#3b82f6"}],"notes":null,"transaction_date":"2026-07-11","created_at":"2026-12-06T03:34:16.000000Z","updated_at":"2026-12-06T03:34:16.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}],"meta":{"page":1,"per_page":20,"total":1,"last_page":1},"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"first":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"prev":null,"next":null,"last":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"create":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"POST"}}}'
+        content: '{"data":[{"id":1,"title":"Petrol","type":"expense","amount":"11.55","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"Food","is_active":true},"tags":[{"id":2,"name":"Family","description":"Spending on family members","color":"#22c55e"},{"id":1,"name":"Langkawi 2026","description":"Holiday trip with family to Langkawi","color":"#3b82f6"}],"notes":"Quos quia provident cumque nulla tempore vitae sunt quas.","transaction_date":"2026-07-11","created_at":"2026-12-13T20:15:10.000000Z","updated_at":"2026-12-13T20:15:10.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}],"meta":{"page":1,"per_page":20,"total":1,"last_page":1},"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"first":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"prev":null,"next":null,"last":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"create":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"POST"}}}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
@@ -194,9 +194,42 @@ endpoints:
       amount:
         custom: []
         name: amount
-        description: 'The non-negative amount with at most two decimal places.'
-        required: true
+        description: 'The non-negative amount in your base currency with at most two decimal places. Required unless original_currency is a foreign currency, in which case it is calculated from the exchange rate when omitted.'
+        required: false
         example: 12.3
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      original_currency:
+        custom: []
+        name: original_currency
+        description: 'The ISO 4217 code the transaction was paid in.'
+        required: false
+        example: JPY
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      original_amount:
+        custom: []
+        name: original_amount
+        description: 'The amount paid in original_currency. Required with a foreign original_currency.'
+        required: false
+        example: 1500.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      exchange_rate:
+        custom: []
+        name: exchange_rate
+        description: 'Base currency units per 1 original_currency. Auto populated when omitted, or derived from amount when amount is given.'
+        required: false
+        example: 0.025806
         type: number
         enumValues: []
         exampleWasSpecified: true
@@ -252,6 +285,9 @@ endpoints:
       title: Lunch
       type: expense
       amount: 12.3
+      original_currency: JPY
+      original_amount: 1500.0
+      exchange_rate: 0.025806
       category_id: 1
       tag_ids:
         - 1
@@ -263,7 +299,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","category":{"id":1,"name":"autem","is_active":true},"tags":[{"id":1,"name":"deleniti distinctio","description":null,"color":null}],"notes":null,"transaction_date":"2026-12-04","created_at":"2026-12-06T03:34:16.000000Z","updated_at":"2026-12-06T03:34:16.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"autem","is_active":true},"tags":[{"id":1,"name":"deleniti distinctio","description":null,"color":null}],"notes":null,"transaction_date":"2026-12-06","created_at":"2026-12-13T20:15:10.000000Z","updated_at":"2026-12-13T20:15:10.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []
@@ -318,7 +354,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","category":{"id":1,"name":"enim","is_active":true},"tags":[{"id":1,"name":"eum doloremque","description":"Libero aliquam veniam corporis dolorem mollitia deleniti.","color":null}],"notes":null,"transaction_date":"2026-12-04","created_at":"2026-12-06T03:34:16.000000Z","updated_at":"2026-12-06T03:34:16.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"enim","is_active":true},"tags":[{"id":1,"name":"eum doloremque","description":"Libero aliquam veniam corporis dolorem mollitia deleniti.","color":null}],"notes":null,"transaction_date":"2026-12-06","created_at":"2026-12-13T20:15:10.000000Z","updated_at":"2026-12-13T20:15:10.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []
@@ -394,9 +430,42 @@ endpoints:
       amount:
         custom: []
         name: amount
-        description: 'The non-negative amount with at most two decimal places.'
+        description: 'The non-negative amount in your base currency with at most two decimal places. For a foreign currency transaction, the exchange rate is derived from it.'
         required: false
         example: 12.3
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      original_currency:
+        custom: []
+        name: original_currency
+        description: 'The ISO 4217 code the transaction was paid in. Null or your base currency removes the foreign currency details.'
+        required: false
+        example: JPY
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      original_amount:
+        custom: []
+        name: original_amount
+        description: 'The amount paid in original_currency.'
+        required: false
+        example: 1500.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      exchange_rate:
+        custom: []
+        name: exchange_rate
+        description: 'Base currency units per 1 original_currency.'
+        required: false
+        example: 0.025806
         type: number
         enumValues: []
         exampleWasSpecified: true
@@ -452,6 +521,9 @@ endpoints:
       title: Lunch
       type: expense
       amount: 12.3
+      original_currency: JPY
+      original_amount: 1500.0
+      exchange_rate: 0.025806
       category_id: 1
       tag_ids:
         - 1
@@ -463,7 +535,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","category":{"id":1,"name":"voluptatem","is_active":true},"tags":[{"id":1,"name":"veniam corporis","description":"Deleniti nemo odit quia officia.","color":null}],"notes":null,"transaction_date":"2026-12-04","created_at":"2026-12-06T03:34:16.000000Z","updated_at":"2026-12-06T03:34:16.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"voluptatem","is_active":true},"tags":[{"id":1,"name":"veniam corporis","description":"Deleniti nemo odit quia officia.","color":null}],"notes":null,"transaction_date":"2026-12-06","created_at":"2026-12-13T20:15:10.000000Z","updated_at":"2026-12-13T20:15:10.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []

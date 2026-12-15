@@ -3,12 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\CurrencyDisplay;
+use App\Support\CurrencyFormatter;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -45,7 +48,60 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'currency_display' => CurrencyDisplay::class,
         ];
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Currency all of this user's amounts are recorded in.
+     */
+    public function baseCurrency(): string
+    {
+        return config('app.currency') ?? $this->currency ?? Currency::FALLBACK;
+    }
+
+    /**
+     * Whether the user is still allowed to change their own base currency.
+     * Locked when the server enforces APP_CURRENCY or once any transaction exists,
+     * since stored amounts would otherwise be relabelled.
+     */
+    public function canChangeBaseCurrency(): bool
+    {
+        return config('app.currency') === null && ! $this->transactions()->withTrashed()->exists();
+    }
+
+    public function currencyDisplay(): CurrencyDisplay
+    {
+        return $this->currency_display ?? CurrencyDisplay::Symbol;
+    }
+
+    /**
+     * Base currency as the user prefers to see it, e.g. "RM" or "MYR".
+     */
+    public function currencyLabel(): string
+    {
+        return CurrencyFormatter::label($this->baseCurrency(), $this->currencyDisplay());
+    }
+
+    /**
+     * Format an amount in the user's base currency and preferred display.
+     */
+    public function formatMoney(float|string $amount): string
+    {
+        return CurrencyFormatter::format($amount, $this->baseCurrency(), $this->currencyDisplay());
+    }
+
+    /**
+     * Format an absolute amount in the user's base currency.
+     */
+    public function formatSignedMoney(float|string $amount, bool $isPositive): string
+    {
+        return CurrencyFormatter::formatSigned($amount, $this->baseCurrency(), $isPositive, $this->currencyDisplay());
     }
 
     /**

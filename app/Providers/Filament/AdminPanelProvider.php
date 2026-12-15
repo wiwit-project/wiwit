@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Livewire\Profile\CurrencySettings;
 use App\Support\Registration;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\Register;
@@ -84,6 +85,9 @@ class AdminPanelProvider extends PanelProvider
                         hasAvatars: false, // Enables the avatar upload form component (default = false)
                         slug: 'profile' // Sets the slug for the profile page (default = 'my-profile')
                     )
+                    ->myProfileComponents([
+                        'currency_settings' => CurrencySettings::class,
+                    ])
                     ->enableSanctumTokens(
                         permissions: ['view', 'create', 'update', 'delete']
                     ),

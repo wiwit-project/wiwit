@@ -103,6 +103,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Base Currency
+    |--------------------------------------------------------------------------
+    |
+    | ISO 4217 code (e.g. "MYR") that all transaction amounts are recorded in.
+    | When set, it overrides every user's own currency preference and locks
+    | the currency field on the profile page. Leave empty to let each user
+    | choose their own currency.
+    |
+    */
+
+    'currency' => strtoupper((string) env('APP_CURRENCY')) ?: null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
