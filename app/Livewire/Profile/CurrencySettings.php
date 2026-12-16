@@ -90,7 +90,7 @@ class CurrencySettings extends MyProfileComponent
         }
 
         if (! $this->user()->canChangeBaseCurrency()) {
-            return 'Locked because you already have transactions recorded in this currency.';
+            return "This setting can't be changed because you already have transactions in this currency.";
         }
 
         return 'All amounts are recorded in this currency. It is locked after your first transaction.';
