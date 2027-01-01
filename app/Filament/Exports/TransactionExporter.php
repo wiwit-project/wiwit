@@ -16,7 +16,7 @@ class TransactionExporter extends Exporter
 
     public static function getColumns(): array
     {
-        return [
+        $columns = [
             ExportColumn::make('id')
                 ->label('ID'),
             ExportColumn::make('title'),
@@ -34,6 +34,11 @@ class TransactionExporter extends Exporter
             ExportColumn::make('created_at'),
             ExportColumn::make('updated_at'),
         ];
+
+        return array_map(
+            static fn (ExportColumn $column): ExportColumn => $column->preventFormulaInjection(),
+            $columns,
+        );
     }
 
     public static function modifyQuery(Builder $query): Builder

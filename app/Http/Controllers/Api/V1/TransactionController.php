@@ -8,7 +8,7 @@ use App\Http\Resources\Api\V1\TransactionResource;
 use App\Models\Currency;
 use App\Models\Transaction;
 use App\Support\ForeignAmountResolver;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Transactions\TransactionFilters;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,25 +46,14 @@ class TransactionController extends Controller
         $validated = validator($request->query(), [
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
-            'type' => ['sometimes', Rule::enum(TransactionType::class)],
-            'category_id' => ['sometimes', 'integer', Rule::exists('categories', 'id')->where('user_id', $request->user()->getKey())],
-            'tag_ids' => ['sometimes', 'bail', 'array', 'list', 'min:1', Rule::exists('tags', 'id')->where('user_id', $request->user()->getKey())],
-            'tag_ids.*' => ['required', 'integer', 'distinct'],
-            'date_from' => ['sometimes', 'date_format:Y-m-d'],
-            'date_to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            ...TransactionFilters::rules($request->user()->getKey()),
         ])->validate();
         $perPage = (int) ($validated['per_page'] ?? 20);
-        $paginator = Transaction::query()
+        $query = Transaction::query()
             ->where('user_id', $request->user()->getKey())
-            ->with($this->relationships($request))
-            ->when(isset($validated['type']), fn ($query) => $query->ofType(TransactionType::from($validated['type'])))
-            ->when(isset($validated['category_id']), fn ($query) => $query->where('category_id', $validated['category_id']))
-            ->when(isset($validated['tag_ids']), fn (Builder $query): Builder => $query->whereHas(
-                'tags',
-                fn (Builder $tags): Builder => $tags->whereIn('tags.id', $validated['tag_ids']),
-            ))
-            ->when(isset($validated['date_from']), fn ($query) => $query->whereDate('transaction_date', '>=', $validated['date_from']))
-            ->when(isset($validated['date_to']), fn ($query) => $query->whereDate('transaction_date', '<=', $validated['date_to']))
+            ->with($this->relationships($request));
+        TransactionFilters::apply($query, $validated);
+        $paginator = $query
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
             ->paginate($perPage);

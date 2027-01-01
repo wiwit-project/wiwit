@@ -8,7 +8,9 @@ use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Knuckles\Scribe\Scribe;
 use Livewire\Livewire;
@@ -34,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Breezy profile sections are resolved by their snake_case name, like Breezy's own components.
         Livewire::component(CurrencySettings::getProfileComponentName(), CurrencySettings::class);
+
+        RateLimiter::for('exports', function (Request $request) {
+            return Limit::perMinute(10)->by($request->user()?->getKey() ?: $request->ip());
+        });
 
         if (class_exists(Scribe::class)) {
             // Use the isolated SQLite database only while the Scribe command process is running.
