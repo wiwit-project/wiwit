@@ -439,7 +439,8 @@ it('downloads a completed export with an authenticated token', function () {
 
     $response->assertOk()
         ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->assertHeader('Content-Disposition', 'attachment; filename=transactions-export.csv');
+        ->assertHeader('Content-Disposition', 'attachment; filename=transactions-export.csv')
+        ->assertHeader('Cache-Control', 'no-store, private');
 
     expect($response->streamedContent())->toBe("id,title\n1,Lunch\n");
 });
@@ -459,7 +460,8 @@ it('downloads a completed export with a signed URL without authentication', func
 
     $response = $this->get($url);
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private');
     expect($response->streamedContent())->toBe("id,title\n1,Lunch\n");
 
     $this->get("/api/v1/transactions/exports/{$export->id}/file?expires=9999999999&signature=invalid")

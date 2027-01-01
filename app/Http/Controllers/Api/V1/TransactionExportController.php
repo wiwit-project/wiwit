@@ -184,6 +184,7 @@ class TransactionExportController extends Controller
 
         return $disk->download($export->file_path, $export->file_name, [
             'Content-Type' => $export->format->mimeType(),
+            'Cache-Control' => 'no-store, private',
         ]);
     }
 
