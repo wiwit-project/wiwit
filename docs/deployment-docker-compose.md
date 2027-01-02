@@ -127,6 +127,10 @@ Imports, exports and their notifications run as queued jobs. `compose.prod.yml` 
 
 The `app` and `queue` services share the `app_storage` volume (`storage/app`), so files written by the worker, such as exports, can be downloaded through the app.
 
+## Scheduler
+
+The `scheduler` service runs `php artisan schedule:work`, which executes tasks registered in `routes/console.php` at their configured intervals.
+
 ## Optional phpMyAdmin
 
 `compose.prod.yml` includes a commented phpMyAdmin service. Uncomment it only when needed, then protect it behind your own network or proxy rules before exposing it publicly.

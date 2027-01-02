@@ -40,6 +40,19 @@ services:
     networks:
       - default
 
+  scheduler:
+    image: ghcr.io/wiwit-project/wiwit:main
+    restart: unless-stopped
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    env_file:
+      - stack.env
+    depends_on:
+      - app
+      - db
+    networks:
+      - default
+
   db:
     image: mysql:8
     restart: unless-stopped

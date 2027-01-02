@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dfca2d8eb1efae8664fa6d58f2bd48f7",
+    "content-hash": "8a7494a0752a55d0b1d178c4f6fc7243",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -4990,16 +4990,16 @@
         },
         {
             "name": "openspout/openspout",
-            "version": "v4.33.2",
+            "version": "v4.33.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/openspout/openspout.git",
-                "reference": "f83e2a48257434caf73d61dfb84c92dd5f6ef62f"
+                "reference": "8c00c83f67ea785308aedd449fc1bd9a1f466491"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/openspout/openspout/zipball/f83e2a48257434caf73d61dfb84c92dd5f6ef62f",
-                "reference": "f83e2a48257434caf73d61dfb84c92dd5f6ef62f",
+                "url": "https://api.github.com/repos/openspout/openspout/zipball/8c00c83f67ea785308aedd449fc1bd9a1f466491",
+                "reference": "8c00c83f67ea785308aedd449fc1bd9a1f466491",
                 "shasum": ""
             },
             "require": {
@@ -5067,7 +5067,7 @@
             ],
             "support": {
                 "issues": "https://github.com/openspout/openspout/issues",
-                "source": "https://github.com/openspout/openspout/tree/v4.33.2"
+                "source": "https://github.com/openspout/openspout/tree/v4.33.3"
             },
             "funding": [
                 {
@@ -5079,7 +5079,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-29T20:16:41+00:00"
+            "time": "2026-12-31T07:30:37+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
