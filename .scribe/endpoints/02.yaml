@@ -125,7 +125,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":[{"id":1,"title":"Groceries","type":"expense","amount":"45.18","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"Food","is_active":true},"tags":[{"id":2,"name":"Family","description":"Spending on family members","color":"#22c55e"},{"id":1,"name":"Langkawi 2026","description":"Holiday trip with family to Langkawi","color":"#3b82f6"}],"notes":null,"transaction_date":"2026-07-11","created_at":"2027-01-02T01:08:14.000000Z","updated_at":"2027-01-02T01:08:14.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}],"meta":{"page":1,"per_page":20,"total":1,"last_page":1},"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"first":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"prev":null,"next":null,"last":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"create":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"POST"}}}'
+        content: '{"data":[{"id":1,"title":"Groceries","type":"expense","amount":"45.18","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"Food","is_active":true},"tags":[{"id":2,"name":"Family","description":"Spending on family members","color":"#22c55e"},{"id":1,"name":"Langkawi 2026","description":"Holiday trip with family to Langkawi","color":"#3b82f6"}],"notes":null,"transaction_date":"2026-07-11","created_at":"2027-01-02T03:02:34.000000Z","updated_at":"2027-01-02T03:02:34.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}],"meta":{"page":1,"per_page":20,"total":1,"last_page":1},"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"first":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"prev":null,"next":null,"last":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions?type=expense&category_id=1&date_from=2026-07-01&date_to=2026-07-31&tag_ids%5B0%5D=1&tag_ids%5B1%5D=2&per_page=20&page=1","method":"GET"},"create":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"POST"}}}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
@@ -297,7 +297,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"autem","is_active":true},"tags":[{"id":1,"name":"deleniti distinctio","description":null,"color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T01:08:14.000000Z","updated_at":"2027-01-02T01:08:14.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"autem","is_active":true},"tags":[{"id":1,"name":"deleniti distinctio","description":null,"color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T03:02:34.000000Z","updated_at":"2027-01-02T03:02:34.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []
@@ -321,8 +321,8 @@ endpoints:
         Manage transactions.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Create a transaction export'
-      description: 'Queues a CSV or XLSX export of transactions matching the filters and returns a status URL.'
+      title: 'Create an export'
+      description: 'Create and starts the transaction export job.'
       authenticated: true
       deprecated: false
     headers:
@@ -350,7 +350,7 @@ endpoints:
       columns:
         custom: []
         name: columns
-        description: 'Optional column keys to include, in order. Omit or pass an empty array for all columns. Allowed: id, title, type, amount, original_currency, original_amount, exchange_rate, category.name, tags.name, notes, transaction_date, created_at, updated_at.'
+        description: 'Optional Selected columns to include. If not specified, all columns will be included. Allowed: id, title, type, amount, original_currency, original_amount, exchange_rate, category.name, tags.name, notes, transaction_date, created_at, updated_at.'
         required: false
         example:
           - id
@@ -364,7 +364,7 @@ endpoints:
       category_id:
         custom: []
         name: category_id
-        description: 'Filter by an owned category ID.'
+        description: 'Filter by category ID.'
         required: false
         example: 1
         type: integer
@@ -375,7 +375,7 @@ endpoints:
       tag_ids:
         custom: []
         name: tag_ids
-        description: 'Filter by owned tag IDs. Returns transactions with any of the tags.'
+        description: 'Filter by tag IDs. Returns transactions with any of the tags.'
         required: false
         example:
           - 1
@@ -424,7 +424,7 @@ endpoints:
       -
         custom: []
         status: 202
-        content: '{"id":1,"status":"queued","format":"csv","columns":["id","title","type","amount","original_currency","original_amount","exchange_rate","category.name","tags.name","notes","transaction_date","created_at","updated_at"],"filters":null,"progress":{"processed_rows":0,"total_rows":0,"percentage":0},"result":null,"error":null,"created_at":"2027-01-02T01:08:14.000000Z","started_at":null,"completed_at":null,"failed_at":null,"expires_at":null,"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1","method":"GET"}}}'
+        content: '{"id":1,"status":"queued","format":"csv","columns":["id","title","type","amount","original_currency","original_amount","exchange_rate","category.name","tags.name","notes","transaction_date","created_at","updated_at"],"filters":null,"progress":{"processed_rows":0,"total_rows":0,"percentage":0},"result":null,"error":null,"created_at":"2027-01-02T03:02:34.000000Z","started_at":null,"completed_at":null,"failed_at":null,"expires_at":null,"links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []
@@ -448,10 +448,8 @@ endpoints:
         Manage transactions.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Show a transaction export'
-      description: |-
-        Returns the export status, progress, and download link when completed.
-        Pending exports include a Retry-After header.
+      title: 'Show an export status'
+      description: 'Returns the export status and progress.'
       authenticated: true
       deprecated: false
     headers:
@@ -481,7 +479,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"id":1,"status":"completed","format":"csv","columns":["id","title","type","amount","original_currency","original_amount","exchange_rate","category.name","tags.name","notes","transaction_date","created_at","updated_at"],"filters":null,"progress":{"processed_rows":1,"total_rows":1,"percentage":100},"result":{"successful_rows":1,"failed_rows":0,"file_name":"transactions-export.csv","size_bytes":10,"checksum_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"error":null,"created_at":"2027-01-02T01:08:14.000000Z","started_at":"2027-01-02T01:08:14.000000Z","completed_at":"2027-01-02T01:08:14.000000Z","failed_at":null,"expires_at":"2027-01-09T01:08:14.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1","method":"GET"},"download":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1\/download","method":"GET"}}}'
+        content: '{"id":1,"status":"completed","format":"csv","columns":["id","title","type","amount","original_currency","original_amount","exchange_rate","category.name","tags.name","notes","transaction_date","created_at","updated_at"],"filters":null,"progress":{"processed_rows":1,"total_rows":1,"percentage":100},"result":{"successful_rows":1,"failed_rows":0,"file_name":"transactions-export.csv","size_bytes":10,"checksum_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"error":null,"created_at":"2027-01-02T03:02:34.000000Z","started_at":"2027-01-02T03:02:34.000000Z","completed_at":"2027-01-02T03:02:34.000000Z","failed_at":null,"expires_at":"2027-01-09T03:02:34.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1","method":"GET"},"download":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/exports\/1\/download","method":"GET"}}}'
         headers: []
         description: ''
     responseFields:
@@ -500,50 +498,6 @@ endpoints:
         custom: []
         name: progress.processed_rows
         description: 'Rows processed so far.'
-        required: false
-        example: null
-        type: ''
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      progress.total_rows:
-        custom: []
-        name: progress.total_rows
-        description: 'Rows matching the export filters when it was requested.'
-        required: false
-        example: null
-        type: ''
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      progress.percentage:
-        custom: []
-        name: progress.percentage
-        description: 'Completion percentage from 0 to 100.'
-        required: false
-        example: null
-        type: ''
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      result:
-        custom: []
-        name: result
-        description: 'File metadata when completed. Use links.download to download the file.'
-        required: false
-        example: null
-        type: object
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      error:
-        custom: []
-        name: error
-        description: 'Problem details when the export failed.'
         required: false
         example: null
         type: ''
@@ -571,10 +525,8 @@ endpoints:
         Manage transactions.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Download a transaction export'
-      description: |-
-        Streams the completed CSV or XLSX export file.
-        Returns application/problem+json when the export is not ready, failed, or expired.
+      title: 'Download a completed export'
+      description: 'Streams the completed CSV or XLSX export file.'
       authenticated: true
       deprecated: false
     headers:
@@ -661,7 +613,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"enim","is_active":true},"tags":[{"id":1,"name":"eum doloremque","description":"Libero aliquam veniam corporis dolorem mollitia deleniti.","color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T01:08:14.000000Z","updated_at":"2027-01-02T01:08:14.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"enim","is_active":true},"tags":[{"id":1,"name":"eum doloremque","description":"Libero aliquam veniam corporis dolorem mollitia deleniti.","color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T03:02:34.000000Z","updated_at":"2027-01-02T03:02:34.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []
@@ -842,7 +794,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"voluptatem","is_active":true},"tags":[{"id":1,"name":"veniam corporis","description":"Deleniti nemo odit quia officia.","color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T01:08:14.000000Z","updated_at":"2027-01-02T01:08:14.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
+        content: '{"id":1,"title":"Coffee","type":"expense","amount":"113.24","currency":"MYR","original_currency":null,"original_amount":null,"exchange_rate":null,"category":{"id":1,"name":"voluptatem","is_active":true},"tags":[{"id":1,"name":"veniam corporis","description":"Deleniti nemo odit quia officia.","color":null}],"notes":null,"transaction_date":"2027-01-01","created_at":"2027-01-02T03:02:34.000000Z","updated_at":"2027-01-02T03:02:34.000000Z","links":{"self":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"GET"},"collection":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions","method":"GET"},"update":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"PATCH"},"delete":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/transactions\/1","method":"DELETE"},"category":{"href":"http:\/\/127.0.0.1:8000\/api\/v1\/categories\/1","method":"GET"}}}'
         headers: []
         description: ''
     responseFields: []

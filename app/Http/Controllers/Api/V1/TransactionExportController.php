@@ -34,14 +34,14 @@ class TransactionExportController extends Controller
     private const int STATUS_RETRY_AFTER_SECONDS = 3;
 
     /**
-     * Create a transaction export
+     * Create an export
      *
-     * Queues a CSV or XLSX export of transactions matching the filters and returns a status URL.
+     * Create and starts the transaction export job.
      *
      * @bodyParam format string required The export format. Enum: csv, xlsx Example: csv
-     * @bodyParam columns string[] Optional column keys to include, in order. Omit or pass an empty array for all columns. Allowed: id, title, type, amount, original_currency, original_amount, exchange_rate, category.name, tags.name, notes, transaction_date, created_at, updated_at. Example: ["id","title","amount"]
-     * @bodyParam category_id integer Filter by an owned category ID. Example: 1
-     * @bodyParam tag_ids integer[] Filter by owned tag IDs. Returns transactions with any of the tags. Example: [1, 2]
+     * @bodyParam columns string[] Optional Selected columns to include. If not specified, all columns will be included. Allowed: id, title, type, amount, original_currency, original_amount, exchange_rate, category.name, tags.name, notes, transaction_date, created_at, updated_at. Example: ["id","title","amount"]
+     * @bodyParam category_id integer Filter by category ID. Example: 1
+     * @bodyParam tag_ids integer[] Filter by tag IDs. Returns transactions with any of the tags. Example: [1, 2]
      * @bodyParam date_from string Include transactions on or after this date in YYYY-MM-DD format. Example: 2026-01-01
      * @bodyParam date_to string Include transactions on or before this date in YYYY-MM-DD format. Example: 2026-12-31
      */
@@ -88,17 +88,12 @@ class TransactionExportController extends Controller
     }
 
     /**
-     * Show a transaction export
+     * Show an export status
      *
-     * Returns the export status, progress, and download link when completed.
-     * Pending exports include a Retry-After header.
+     * Returns the export status and progress.
      *
      * @responseField status Export lifecycle state: queued, processing, completed, failed, or expired.
      * @responseField progress.processed_rows Rows processed so far.
-     * @responseField progress.total_rows Rows matching the export filters when it was requested.
-     * @responseField progress.percentage Completion percentage from 0 to 100.
-     * @responseField result File metadata when completed. Use links.download to download the file.
-     * @responseField error Problem details when the export failed.
      */
     #[ResponseFromApiResource(TransactionExportResource::class, TransactionExport::class, factoryStates: ['completed'])]
     public function show(Request $request, string $export): JsonResponse
@@ -114,10 +109,9 @@ class TransactionExportController extends Controller
     }
 
     /**
-     * Download a transaction export
+     * Download a completed export
      *
      * Streams the completed CSV or XLSX export file.
-     * Returns application/problem+json when the export is not ready, failed, or expired.
      */
     #[ScribeResponse(
         content: "id,title,amount\n1,Lunch,12.30",
