@@ -17,10 +17,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->middleware(['throttle:login', 'json.body'])
         ->name('auth.login');
 
-    Route::get('/transactions/exports/{export}/file', [TransactionExportController::class, 'file'])
-        ->middleware('signed')
-        ->name('transactions.exports.file');
-
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 

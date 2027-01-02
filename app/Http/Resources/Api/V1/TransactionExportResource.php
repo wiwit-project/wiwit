@@ -5,13 +5,10 @@ namespace App\Http\Resources\Api\V1;
 use App\Enums\ExportStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\URL;
 
 class TransactionExportResource extends JsonResource
 {
     public static $wrap = null;
-
-    private const int DOWNLOAD_URL_TTL_MINUTES = 15;
 
     /**
      * Transform the resource into an array.
@@ -39,11 +36,6 @@ class TransactionExportResource extends JsonResource
                 'file_name' => $this->file_name,
                 'size_bytes' => $this->file_size,
                 'checksum_sha256' => $this->checksum_sha256,
-                'download_url' => URL::temporarySignedRoute(
-                    'api.v1.transactions.exports.file',
-                    now()->addMinutes(self::DOWNLOAD_URL_TTL_MINUTES),
-                    ['export' => $this->getKey()],
-                ),
             ];
         }
 

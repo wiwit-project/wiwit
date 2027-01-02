@@ -12,7 +12,6 @@ use App\Support\Exports\TransactionExportFormatter;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 
@@ -395,11 +394,10 @@ it('shows export progress and completion metadata', function () {
         ->assertJsonPath('result.file_name', 'transactions-export.csv')
         ->assertJsonPath('result.size_bytes', 10)
         ->assertJsonPath('result.successful_rows', 1)
+        ->assertJsonMissingPath('result.download_url')
         ->assertJsonPath('links.download.href', "http://127.0.0.1:8000/api/v1/transactions/exports/{$completed->id}/download");
 
     expect($response->headers->has('Retry-After'))->toBeFalse();
-    expect($response->json('result.download_url'))->toContain("/api/v1/transactions/exports/{$completed->id}/file");
-    expect($response->json('result.download_url'))->toContain('signature=');
 
     $expired = TransactionExport::factory()->for($user)->expired()->create([
         'file_path' => 'transaction_exports/3/transactions-export-3.csv',
@@ -443,39 +441,6 @@ it('downloads a completed export with an authenticated token', function () {
         ->assertHeader('Cache-Control', 'no-store, private');
 
     expect($response->streamedContent())->toBe("id,title\n1,Lunch\n");
-});
-
-it('downloads a completed export with a signed URL without authentication', function () {
-    $user = User::factory()->create();
-    $export = TransactionExport::factory()->for($user)->completed()->create([
-        'file_path' => 'transaction_exports/1/transactions-export-1.csv',
-    ]);
-    Storage::disk('local')->put($export->file_path, "id,title\n1,Lunch\n");
-
-    $url = URL::temporarySignedRoute(
-        'api.v1.transactions.exports.file',
-        now()->addMinutes(15),
-        ['export' => $export->id],
-    );
-
-    $response = $this->get($url);
-
-    $response->assertOk()
-        ->assertHeader('Cache-Control', 'no-store, private');
-    expect($response->streamedContent())->toBe("id,title\n1,Lunch\n");
-
-    $this->get("/api/v1/transactions/exports/{$export->id}/file?expires=9999999999&signature=invalid")
-        ->assertForbidden()
-        ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', '/problems/invalid-signature')
-        ->assertJsonPath('title', 'Invalid signature');
-
-    $expiredUrl = URL::temporarySignedRoute(
-        'api.v1.transactions.exports.file',
-        now()->subMinute(),
-        ['export' => $export->id],
-    );
-    $this->get($expiredUrl)->assertForbidden()->assertJsonPath('type', '/problems/invalid-signature');
 });
 
 it('returns conflict and gone problems when exporting is not downloadable', function () {

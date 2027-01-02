@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Knuckles\Scribe\Attributes\Response as ScribeResponse;
 use Knuckles\Scribe\Attributes\ResponseFromApiResource;
-use Knuckles\Scribe\Attributes\Unauthenticated;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -98,7 +97,7 @@ class TransactionExportController extends Controller
      * @responseField progress.processed_rows Rows processed so far.
      * @responseField progress.total_rows Rows matching the export filters when it was requested.
      * @responseField progress.percentage Completion percentage from 0 to 100.
-     * @responseField result Download metadata and a short-lived signed download_url when completed.
+     * @responseField result File metadata when completed. Use links.download to download the file.
      * @responseField error Problem details when the export failed.
      */
     #[ResponseFromApiResource(TransactionExportResource::class, TransactionExport::class, factoryStates: ['completed'])]
@@ -128,26 +127,6 @@ class TransactionExportController extends Controller
     public function download(Request $request, string $export): Response
     {
         return $this->downloadResponse($this->find($request, $export));
-    }
-
-    /**
-     * Download a transaction export using a signed URL
-     *
-     * Streams the file using the short-lived signed URL returned in result.download_url.
-     * Requires no bearer token, but the URL signature and expiry must be valid.
-     *
-     * @queryParam expires integer required Unix timestamp when the signed URL expires. Example: 1784073600
-     * @queryParam signature string required HMAC signature for the download URL. Example: 5f2c1d0e...
-     */
-    #[Unauthenticated]
-    #[ScribeResponse(
-        content: "id,title,amount\n1,Lunch,12.30",
-        status: 200,
-        description: 'The export file stream (CSV or XLSX).',
-    )]
-    public function file(string $export): Response
-    {
-        return $this->downloadResponse(TransactionExport::query()->findOrFail($export));
     }
 
     private function find(Request $request, string $id): TransactionExport
